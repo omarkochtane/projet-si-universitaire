@@ -1,0 +1,302 @@
+<title>Prototype SI universitaire</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{
+  --bg:#f5f6f4; --surface:#ffffff; --surface-2:#eef0ec; --border:#dcdfd8;
+  --text:#1c2321; --text-2:#5b655f; --text-3:#8a948d;
+  --accent:#2f6f52; --accent-fg:#ffffff; --accent-soft:#e3efe8;
+  --warn:#b8762b; --warn-soft:#faf1e2; --danger:#b4452f; --danger-soft:#fbeae6; --ok:#2f6f52; --ok-soft:#e3efe8;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15181a; --surface:#1d2123; --surface-2:#23282a; --border:#33393b;
+    --text:#eef1ee; --text-2:#aab3ac; --text-3:#7c857e;
+    --accent:#59b98a; --accent-fg:#0d1210; --accent-soft:#1d2e26;
+    --warn:#e0a855; --warn-soft:#2c2416; --danger:#e07a63; --danger-soft:#2c1c18; --ok:#59b98a; --ok-soft:#1d2e26;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15181a; --surface:#1d2123; --surface-2:#23282a; --border:#33393b;
+  --text:#eef1ee; --text-2:#aab3ac; --text-3:#7c857e;
+  --accent:#59b98a; --accent-fg:#0d1210; --accent-soft:#1d2e26;
+  --warn:#e0a855; --warn-soft:#2c2416; --danger:#e07a63; --danger-soft:#2c1c18; --ok:#59b98a; --ok-soft:#1d2e26;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:Inter,-apple-system,"Segoe UI",sans-serif;
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));
+}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif; font-weight:600; margin:0;}
+.app{max-width:1040px; margin:0 auto; padding-block:20px 60px;}
+.topbar{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:18px;}
+.brand{display:flex; align-items:center; gap:10px;}
+.brand .mark{width:30px; height:30px; border-radius:8px; background:var(--accent); display:flex; align-items:center; justify-content:center; color:var(--accent-fg); font-weight:700; font-size:14px;}
+.brand .name{font-size:15px; color:var(--text-2);}
+.tabs{display:flex; gap:6px; flex-wrap:wrap; background:var(--surface-2); padding:4px; border-radius:10px; border:1px solid var(--border);}
+.tab{border:none; background:none; color:var(--text-2); font-size:13px; font-weight:600; padding:7px 12px; border-radius:7px; cursor:pointer; font-family:inherit;}
+.tab[aria-selected="true"]{background:var(--surface); color:var(--text); box-shadow:0 1px 2px rgba(0,0,0,.08);}
+.screen{display:none;}
+.screen.active{display:block;}
+.card{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px; margin-bottom:14px;}
+.grid{display:grid; gap:14px;}
+.grid-2{grid-template-columns:1fr 1fr;}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+@media (max-width:640px){.grid-2,.grid-4{grid-template-columns:1fr;}}
+.kpi .num{font-family:"Space Grotesk",sans-serif; font-size:28px; font-weight:600; font-variant-numeric:tabular-nums;}
+.kpi .label{font-size:12px; color:var(--text-2); margin-top:4px;}
+.kpi .delta{font-size:12px; margin-top:6px; display:inline-block; padding:2px 7px; border-radius:99px;}
+.delta.up{background:var(--ok-soft); color:var(--ok);}
+.delta.down{background:var(--danger-soft); color:var(--danger);}
+table{width:100%; border-collapse:collapse; font-size:13px;}
+th{text-align:left; color:var(--text-3); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.04em; padding:8px 10px; border-bottom:1px solid var(--border);}
+td{padding:10px 10px; border-bottom:1px solid var(--border); vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+.pill{display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; padding:3px 9px; border-radius:99px;}
+.pill.ok{background:var(--ok-soft); color:var(--ok);}
+.pill.warn{background:var(--warn-soft); color:var(--warn);}
+.pill.danger{background:var(--danger-soft); color:var(--danger);}
+.pill.neutral{background:var(--surface-2); color:var(--text-2);}
+.btn{font-family:inherit; font-size:13px; font-weight:600; border-radius:8px; padding:8px 14px; cursor:pointer; border:1px solid transparent;}
+.btn.primary{background:var(--accent); color:var(--accent-fg); border-color:var(--accent);}
+.btn.ghost{background:transparent; color:var(--text); border-color:var(--border);}
+.btn.small{padding:5px 10px; font-size:12px;}
+.field{display:flex; flex-direction:column; gap:5px; margin-bottom:12px;}
+.field label{font-size:12px; font-weight:600; color:var(--text-2);}
+.field select,.field input,.field textarea{
+  font-family:inherit; font-size:13px; padding:8px 10px; border-radius:8px; border:1px solid var(--border);
+  background:var(--surface-2); color:var(--text);
+}
+.field textarea{resize:vertical; min-height:70px;}
+.upload{border:1.5px dashed var(--border); border-radius:10px; padding:18px; text-align:center; color:var(--text-2); font-size:13px; background:var(--surface-2);}
+.steps{display:flex; gap:6px; margin-bottom:16px;}
+.step{flex:1; height:4px; border-radius:99px; background:var(--border);}
+.step.done{background:var(--accent);}
+.muted{color:var(--text-2); font-size:13px;}
+.toast{
+  position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(0);
+  background:var(--text); color:var(--bg); padding:10px 18px; border-radius:99px; font-size:13px;
+  font-weight:600; opacity:0; transition:opacity .25s, transform .25s; pointer-events:none; z-index:20;
+}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(-6px);}
+.flow-row{display:flex; align-items:center; justify-content:space-between; font-size:12px; color:var(--text-2); margin-bottom:4px;}
+.sectitle{font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--text-3); margin-bottom:10px;}
+</style>
+
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark">SI</div>
+      <div>
+        <h1 style="font-size:16px;">SI Universitaire intelligent</h1>
+        <div class="name">Prototype cliquable — Sujet 4</div>
+      </div>
+    </div>
+    <div class="tabs" role="tablist" id="tabs">
+      <button class="tab" role="tab" data-view="etudiant" aria-selected="true">Étudiant</button>
+      <button class="tab" role="tab" data-view="agent" aria-selected="false">Agent</button>
+      <button class="tab" role="tab" data-view="responsable" aria-selected="false">Responsable</button>
+      <button class="tab" role="tab" data-view="dashboard" aria-selected="false">Tableau de bord</button>
+    </div>
+  </div>
+
+  <!-- ÉTUDIANT -->
+  <section class="screen active" id="screen-etudiant">
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="sectitle">Mon dossier</div>
+        <table>
+          <tr><td class="muted">Nom</td><td>Yasmine Haddad</td></tr>
+          <tr><td class="muted">N° étudiant</td><td>22-INFO-0417</td></tr>
+          <tr><td class="muted">Filière</td><td>Licence Informatique — 3ᵉ année</td></tr>
+          <tr><td class="muted">Statut inscription</td><td><span class="pill ok">Inscrit 2026/2027</span></td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="sectitle">Déposer une nouvelle demande</div>
+        <div class="field">
+          <label>Type de demande</label>
+          <select id="reqType">
+            <option>Attestation d'inscription</option>
+            <option>Relevé de notes</option>
+            <option>Demande de réinscription</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Pièce jointe</label>
+          <div class="upload">Glisser un fichier ici ou <strong>parcourir</strong> — PDF, JPG (max 5 Mo)</div>
+        </div>
+        <div class="field">
+          <label>Commentaire (optionnel)</label>
+          <textarea placeholder="Précisez le motif si nécessaire..."></textarea>
+        </div>
+        <button class="btn primary" onclick="submitRequest()">Déposer la demande</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sectitle">Mes demandes en cours</div>
+      <table>
+        <tr><th>Référence</th><th>Type</th><th>Déposée le</th><th>Statut</th><th></th></tr>
+        <tr>
+          <td>#D-2026-0183</td><td>Attestation d'inscription</td><td>12/11/2026</td>
+          <td><span class="pill ok">Validée</span></td>
+          <td><button class="btn ghost small">Télécharger</button></td>
+        </tr>
+        <tr>
+          <td>#D-2026-0201</td><td>Relevé de notes</td><td>14/11/2026</td>
+          <td><span class="pill warn">Pièce manquante</span></td>
+          <td><button class="btn ghost small">Compléter</button></td>
+        </tr>
+        <tr id="newRow" style="display:none;">
+          <td>#D-2026-0219</td><td id="newRowType">—</td><td>15/11/2026</td>
+          <td><span class="pill neutral">Déposée</span></td>
+          <td><button class="btn ghost small">Suivre</button></td>
+        </tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- AGENT -->
+  <section class="screen" id="screen-agent">
+    <div class="card">
+      <div class="sectitle">File d'attente — Agent administratif</div>
+      <table>
+        <tr><th>Référence</th><th>Étudiant</th><th>Type</th><th>Reçue</th><th>Priorité</th><th>Statut</th><th></th></tr>
+        <tr>
+          <td>#D-2026-0219</td><td>Yasmine Haddad</td><td>Attestation d'inscription</td><td>15/11/2026</td>
+          <td><span class="pill neutral">Normale</span></td><td><span class="pill neutral">À traiter</span></td>
+          <td><button class="btn primary small" onclick="openAgentModal()">Traiter</button></td>
+        </tr>
+        <tr>
+          <td>#D-2026-0210</td><td>Karim Belaid</td><td>Relevé de notes</td><td>13/11/2026</td>
+          <td><span class="pill danger">Urgente</span></td><td><span class="pill warn">En attente de pièce</span></td>
+          <td><button class="btn ghost small">Relancer</button></td>
+        </tr>
+        <tr>
+          <td>#D-2026-0198</td><td>Sarra Mejri</td><td>Réinscription</td><td>09/11/2026</td>
+          <td><span class="pill neutral">Normale</span></td><td><span class="pill ok">Transmise au responsable</span></td>
+          <td><button class="btn ghost small">Consulter</button></td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card" id="agentModal" style="display:none;">
+      <div class="sectitle">Traitement — #D-2026-0219</div>
+      <p class="muted">Yasmine Haddad · Attestation d'inscription · dossier complet</p>
+      <div class="field">
+        <label>Décision</label>
+        <select id="agentDecision">
+          <option>Transmettre au responsable pour validation</option>
+          <option>Demander une pièce complémentaire</option>
+          <option>Valider directement (procédure simple)</option>
+        </select>
+      </div>
+      <button class="btn primary" onclick="agentSubmit()">Confirmer</button>
+      <button class="btn ghost" onclick="closeAgentModal()">Annuler</button>
+    </div>
+  </section>
+
+  <!-- RESPONSABLE -->
+  <section class="screen" id="screen-responsable">
+    <div class="card">
+      <div class="sectitle">Demandes en attente de validation</div>
+      <table>
+        <tr><th>Référence</th><th>Étudiant</th><th>Type</th><th>Agent</th><th></th></tr>
+        <tr>
+          <td>#D-2026-0198</td><td>Sarra Mejri</td><td>Réinscription</td><td>Mehdi Trabelsi</td>
+          <td>
+            <button class="btn primary small" onclick="toast('Demande validée · document généré')">Valider</button>
+            <button class="btn ghost small" onclick="toast('Demande rejetée · étudiant notifié')">Rejeter</button>
+          </td>
+        </tr>
+        <tr>
+          <td>#D-2026-0176</td><td>Oussama Fekih</td><td>Attestation d'inscription</td><td>Mehdi Trabelsi</td>
+          <td>
+            <button class="btn primary small" onclick="toast('Demande validée · document généré')">Valider</button>
+            <button class="btn ghost small" onclick="toast('Demande rejetée · étudiant notifié')">Rejeter</button>
+          </td>
+        </tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="sectitle">Charge par agent (cette semaine)</div>
+      <table>
+        <tr><th>Agent</th><th>Traitées</th><th>En cours</th><th>Délai moyen</th></tr>
+        <tr><td>Mehdi Trabelsi</td><td>24</td><td>3</td><td>1,2 j</td></tr>
+        <tr><td>Nour Ayari</td><td>19</td><td>5</td><td>1,8 j</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section class="screen" id="screen-dashboard">
+    <div class="grid grid-4" style="margin-bottom:14px;">
+      <div class="card kpi"><div class="label">Demandes ce mois-ci</div><div class="num">312</div><span class="delta up">+8 % vs mois dernier</span></div>
+      <div class="card kpi"><div class="label">Délai moyen de traitement</div><div class="num">1,6 j</div><span class="delta up">-0,3 j</span></div>
+      <div class="card kpi"><div class="label">Dossiers en retard</div><div class="num">14</div><span class="delta down">+4</span></div>
+      <div class="card kpi"><div class="label">Taux dans les délais</div><div class="num">91 %</div><span class="delta up">+2 pts</span></div>
+    </div>
+    <div class="card">
+      <div class="sectitle">Demandes par type (30 derniers jours)</div>
+      <svg viewBox="0 0 600 180" style="width:100%; height:160px;">
+        <g font-family="Inter" font-size="11" fill="var(--text-2)">
+          <rect x="40" y="110" width="90" height="50" fill="var(--accent)" rx="4"></rect>
+          <text x="85" y="170" text-anchor="middle">Attestations</text>
+          <text x="85" y="104" text-anchor="middle" fill="var(--text)">142</text>
+
+          <rect x="170" y="70" width="90" height="90" fill="var(--accent)" rx="4" opacity="0.8"></rect>
+          <text x="215" y="170" text-anchor="middle">Relevés</text>
+          <text x="215" y="64" text-anchor="middle" fill="var(--text)">98</text>
+
+          <rect x="300" y="130" width="90" height="30" fill="var(--accent)" rx="4" opacity="0.6"></rect>
+          <text x="345" y="170" text-anchor="middle">Réinscriptions</text>
+          <text x="345" y="124" text-anchor="middle" fill="var(--text)">52</text>
+
+          <rect x="430" y="145" width="90" height="15" fill="var(--accent)" rx="4" opacity="0.4"></rect>
+          <text x="475" y="170" text-anchor="middle">Autres</text>
+          <text x="475" y="139" text-anchor="middle" fill="var(--text)">20</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+document.getElementById('tabs').addEventListener('click', e => {
+  const btn = e.target.closest('.tab');
+  if (!btn) return;
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t === btn ? 'true' : 'false'));
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + btn.dataset.view).classList.add('active');
+});
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function submitRequest(){
+  const type = document.getElementById('reqType').value;
+  document.getElementById('newRowType').textContent = type;
+  document.getElementById('newRow').style.display = '';
+  toast('Demande déposée · #D-2026-0219');
+}
+
+function openAgentModal(){ document.getElementById('agentModal').style.display = ''; }
+function closeAgentModal(){ document.getElementById('agentModal').style.display = 'none'; }
+function agentSubmit(){
+  closeAgentModal();
+  toast('Demande transmise au responsable');
+}
+</script>

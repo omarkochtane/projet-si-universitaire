@@ -1,0 +1,12 @@
+# --- Donnees / documents ---
+*.docx
+*.pptx
+*.pdf
+.claude/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+~$*
+.idea/
+.vscode/
